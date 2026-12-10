@@ -121,6 +121,16 @@ class ItemController extends Controller
         return view('supervisor.items.assets', compact('assets', 'warehouses', 'assetTypes'));
     }
 
+    public function printAll()
+    {
+        $items = Item::where('is_approved', true)
+            ->orderBy('name', 'asc')
+            ->with(['itemType', 'currentWarehouse'])
+            ->get();
+
+        return view('supervisor.items.print', compact('items'));
+    }
+
     public function create()
     {
         return view('supervisor.items.create');

@@ -79,6 +79,7 @@ Route::middleware(['auth'])->group(function () {
         ->name('logger.sub-warehouses.store')
         ->middleware('logger');
 
+    Route::get('items/print', [ItemController::class, 'printAll'])->name('items.print');
     Route::get('items/assets', [ItemController::class, 'assets'])->name('items.assets');
     Route::patch('items/{item}/status', [ItemController::class, 'updateStatus'])->name('items.update-status');
     Route::get('items/{item}/stock', [ItemController::class, 'getStock'])->name('items.stock');

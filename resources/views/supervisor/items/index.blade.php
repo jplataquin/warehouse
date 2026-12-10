@@ -6,6 +6,9 @@
         <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
             <h5 class="mb-0 fw-bold text-dark">Items Management</h5>
             <div class="d-flex gap-2">
+                <a href="{{ route('items.print') }}" target="_blank" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-printer me-1"></i> Print List
+                </a>
                 <a href="{{ route('items.import.form') }}" class="btn btn-outline-primary btn-sm">
                     <i class="bi bi-file-earmark-excel me-1"></i> Bulk Import
                 </a>
