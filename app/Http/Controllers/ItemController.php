@@ -128,7 +128,11 @@ class ItemController extends Controller
             ->with(['itemType', 'currentWarehouse'])
             ->get();
 
-        return view('supervisor.items.print', compact('items'));
+        $groupedItems = $items->groupBy(function ($item) {
+            return $item->itemType ? $item->itemType->name : 'Uncategorized';
+        })->sortKeys();
+
+        return view('supervisor.items.print', compact('items', 'groupedItems'));
     }
 
     public function create()

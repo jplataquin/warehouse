@@ -22,7 +22,7 @@
 
         .header {
             text-align: center;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
             border-bottom: 2px solid #000;
             padding-bottom: 5px;
         }
@@ -39,10 +39,33 @@
             justify-content: space-between;
         }
 
+        .type-section {
+            margin-bottom: 14px;
+            page-break-inside: auto;
+        }
+
+        .type-header {
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 4px 6px;
+            background-color: #f2f2f2;
+            border: 1px solid #000;
+            border-bottom: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            page-break-after: avoid;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 5px;
+            margin-top: 0;
+        }
+
+        thead {
+            display: table-header-group;
         }
 
         th, td {
@@ -53,7 +76,7 @@
         }
 
         th {
-            background-color: #f0f0f0;
+            background-color: #e0e0e0;
             font-weight: bold;
             font-size: 10px;
             text-transform: uppercase;
@@ -67,12 +90,8 @@
             text-align: right;
         }
 
-        .nowrap {
-            white-space: nowrap;
-        }
-
         .print-btn-container {
-            margin-bottom: 15px;
+            margin-bottom: 12px;
             text-align: right;
         }
 
@@ -96,6 +115,12 @@
                 padding: 0;
             }
 
+            .type-header {
+                background-color: #f2f2f2 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
             th {
                 background-color: #e0e0e0 !important;
                 -webkit-print-color-adjust: exact;
@@ -104,6 +129,10 @@
 
             tr {
                 page-break-inside: avoid;
+            }
+
+            .type-section {
+                page-break-inside: auto;
             }
         }
     </style>
@@ -117,40 +146,58 @@
         <h1>Master Items List</h1>
         <div class="meta">
             <span><strong>Total Items:</strong> {{ $items->count() }}</span>
+            <span><strong>Total Types:</strong> {{ $groupedItems->count() }}</span>
             <span><strong>Generated:</strong> {{ now()->format('Y-m-d H:i') }}</span>
         </div>
     </div>
 
-    <table>
-        <thead>
-            <tr>
-                <th style="width: 5%;" class="text-center">#</th>
-                <th style="width: 35%;">Item Name</th>
-                <th style="width: 35%;">Specification</th>
-                <th style="width: 15%;">Type</th>
-                <th style="width: 10%;">Unit</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse($items as $index => $item)
+    @forelse($groupedItems as $typeName => $typeItems)
+        <div class="type-section">
+            <div class="type-header">
+                <span>Type: {{ $typeName }}</span>
+                <span style="font-size: 10px; font-weight: normal;">({{ $typeItems->count() }} {{ \Illuminate\Support\Str::plural('item', $typeItems->count()) }})</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 5%;" class="text-center">#</th>
+                        <th style="width: 45%;">Item Name</th>
+                        <th style="width: 40%;">Specification</th>
+                        <th style="width: 10%;" class="text-center">Unit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($typeItems as $index => $item)
+                        <tr>
+                            <td class="text-center">{{ $index + 1 }}</td>
+                            <td><strong>{{ $item->name }}</strong></td>
+                            <td>{{ $item->specification ?? '-' }}</td>
+                            <td class="text-center">{{ $item->unit ?? '-' }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @empty
+        <table>
+            <thead>
                 <tr>
-                    <td class="text-center">{{ $index + 1 }}</td>
-                    <td><strong>{{ $item->name }}</strong></td>
-                    <td>{{ $item->specification ?? '-' }}</td>
-                    <td>{{ $item->itemType ? $item->itemType->name : '-' }}</td>
-                    <td class="text-center">{{ $item->unit ?? '-' }}</td>
+                    <th style="width: 5%;" class="text-center">#</th>
+                    <th style="width: 45%;">Item Name</th>
+                    <th style="width: 40%;">Specification</th>
+                    <th style="width: 10%;" class="text-center">Unit</th>
                 </tr>
-            @empty
+            </thead>
+            <tbody>
                 <tr>
-                    <td colspan="5" class="text-center">No items found.</td>
+                    <td colspan="4" class="text-center">No items found.</td>
                 </tr>
-            @endforelse
-        </tbody>
-    </table>
+            </tbody>
+        </table>
+    @endforelse
 
     <script>
         window.onload = function() {
-            // Auto open the print dialog when page loads
             window.print();
         }
     </script>
