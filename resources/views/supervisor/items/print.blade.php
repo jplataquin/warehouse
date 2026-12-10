@@ -100,18 +100,6 @@
             text-align: right;
         }
 
-        .badge-pending {
-            font-size: 8px;
-            font-weight: bold;
-            border: 1px solid #000;
-            padding: 1px 3px;
-            border-radius: 2px;
-            margin-left: 4px;
-            text-transform: uppercase;
-            display: inline-block;
-            vertical-align: middle;
-        }
-
         .print-btn-container {
             margin-bottom: 12px;
             text-align: right;
@@ -177,7 +165,7 @@
     <div class="header">
         <h1>Master Items List</h1>
         <div class="meta">
-            <span><strong>Total Items:</strong> {{ $items->count() }} ({{ $items->where('is_approved', true)->count() }} Approved, {{ $items->where('is_approved', false)->count() }} Pending)</span>
+            <span><strong>Total Items:</strong> {{ $items->count() }}</span>
             <span><strong>Total Types:</strong> {{ $groupedItems->count() }}</span>
             <span><strong>Generated:</strong> {{ now()->format('Y-m-d H:i') }}</span>
         </div>
@@ -202,12 +190,7 @@
                     @foreach($typeItems as $index => $item)
                         <tr>
                             <td class="text-center">{{ $index + 1 }}</td>
-                            <td>
-                                <strong>{{ $item->name }}</strong>
-                                @if(!$item->is_approved)
-                                    <span class="badge-pending">Pending</span>
-                                @endif
-                            </td>
+                            <td><strong>{{ $item->name }}</strong></td>
                             <td>{{ $item->specification ?? '-' }}</td>
                             <td class="text-center">{{ $item->unit ?? '-' }}</td>
                         </tr>

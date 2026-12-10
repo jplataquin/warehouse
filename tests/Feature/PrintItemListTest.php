@@ -118,9 +118,9 @@ class PrintItemListTest extends TestCase
         $response->assertSee('page-break-before: always;', false);
         $response->assertSee('break-before: page;', false);
 
-        // Ensure unapproved/pending items are included and labeled
+        // Ensure unapproved/pending items are included seamlessly without a Pending tag
         $response->assertSee('Unapproved Item');
-        $response->assertSee('Pending');
-        $response->assertSee('4 Approved, 1 Pending');
+        $response->assertDontSee('badge-pending');
+        $response->assertDontSee('>Pending<', false);
     }
 }
