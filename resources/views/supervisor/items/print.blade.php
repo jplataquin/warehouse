@@ -44,6 +44,11 @@
             page-break-inside: auto;
         }
 
+        .type-section:not(:first-of-type) {
+            page-break-before: always;
+            break-before: page;
+        }
+
         .type-header {
             font-size: 12px;
             font-weight: bold;
@@ -133,6 +138,11 @@
 
             .type-section {
                 page-break-inside: auto;
+            }
+
+            .type-section:not(:first-of-type) {
+                page-break-before: always;
+                break-before: page;
             }
         }
     </style>

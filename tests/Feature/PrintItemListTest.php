@@ -84,6 +84,10 @@ class PrintItemListTest extends TestCase
         // Ensure Type column header was removed from the table headers
         $response->assertDontSee('<th>Type</th>', false);
 
+        // Ensure page break rules exist so each type starts on a new page
+        $response->assertSee('page-break-before: always;', false);
+        $response->assertSee('break-before: page;', false);
+
         // Ensure unapproved items are excluded
         $response->assertDontSee('Unapproved Item');
     }
