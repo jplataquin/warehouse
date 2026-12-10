@@ -123,8 +123,7 @@ class ItemController extends Controller
 
     public function printAll()
     {
-        $items = Item::where('is_approved', true)
-            ->orderBy('name', 'asc')
+        $items = Item::orderBy('name', 'asc')
             ->with(['itemType', 'currentWarehouse'])
             ->get();
 

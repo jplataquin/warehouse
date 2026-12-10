@@ -97,13 +97,14 @@ class PrintItemListTest extends TestCase
         $response->assertSee('Type: Tools');
 
         // Check that within 'Bulk Material' table, items are ordered alphabetically (Cement before Sand)
-        // And 'Tools' table (Hammer before Wrench)
+        // And 'Tools' table (Hammer before Unapproved Item before Wrench)
         $response->assertSeeInOrder([
             'Type: Bulk Material',
             'Cement',
             'Sand',
             'Type: Tools',
             'Hammer',
+            'Unapproved Item',
             'Wrench',
         ]);
 
@@ -117,7 +118,9 @@ class PrintItemListTest extends TestCase
         $response->assertSee('page-break-before: always;', false);
         $response->assertSee('break-before: page;', false);
 
-        // Ensure unapproved items are excluded
-        $response->assertDontSee('Unapproved Item');
+        // Ensure unapproved/pending items are included and labeled
+        $response->assertSee('Unapproved Item');
+        $response->assertSee('Pending');
+        $response->assertSee('4 Approved, 1 Pending');
     }
 }
