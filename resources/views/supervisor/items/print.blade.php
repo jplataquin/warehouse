@@ -44,7 +44,12 @@
             page-break-inside: auto;
         }
 
-        .type-section:not(:first-of-type) {
+        .type-section.first-section {
+            page-break-before: auto !important;
+            break-before: auto !important;
+        }
+
+        .type-section + .type-section {
             page-break-before: always;
             break-before: page;
         }
@@ -140,7 +145,12 @@
                 page-break-inside: auto;
             }
 
-            .type-section:not(:first-of-type) {
+            .type-section.first-section {
+                page-break-before: auto !important;
+                break-before: auto !important;
+            }
+
+            .type-section + .type-section {
                 page-break-before: always;
                 break-before: page;
             }
@@ -162,7 +172,7 @@
     </div>
 
     @forelse($groupedItems as $typeName => $typeItems)
-        <div class="type-section">
+        <div class="type-section {{ $loop->first ? 'first-section' : '' }}">
             <div class="type-header">
                 <span>Type: {{ $typeName }}</span>
                 <span style="font-size: 10px; font-weight: normal;">({{ $typeItems->count() }} {{ \Illuminate\Support\Str::plural('item', $typeItems->count()) }})</span>
