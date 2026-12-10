@@ -42,6 +42,32 @@ class PrintItemListTest extends TestCase
         $response->assertViewIs('supervisor.items.print');
     }
 
+    public function test_admin_and_supervisor_do_not_see_print_items_in_navbar()
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $responseAdmin = $this->actingAs($admin)->get(route('home'));
+        $responseAdmin->assertOk();
+        $responseAdmin->assertDontSee('Print Items');
+
+        $supervisor = User::factory()->create(['role' => 'supervisor']);
+        $responseSupervisor = $this->actingAs($supervisor)->get(route('home'));
+        $responseSupervisor->assertOk();
+        $responseSupervisor->assertDontSee('Print Items');
+    }
+
+    public function test_logger_and_viewer_see_print_items_in_navbar()
+    {
+        $logger = User::factory()->create(['role' => 'logger']);
+        $responseLogger = $this->actingAs($logger)->get(route('home'));
+        $responseLogger->assertOk();
+        $responseLogger->assertSee('Print Items');
+
+        $viewer = User::factory()->create(['role' => 'viewer']);
+        $responseViewer = $this->actingAs($viewer)->get(route('home'));
+        $responseViewer->assertOk();
+        $responseViewer->assertSee('Print Items');
+    }
+
     public function test_items_are_grouped_by_type_and_ordered_alphabetically()
     {
         $admin = User::factory()->create(['role' => 'admin']);

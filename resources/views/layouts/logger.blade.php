@@ -147,12 +147,12 @@
                             <i class="bi bi-compass me-1"></i> Other Warehouses
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white-50 small fw-bold text-uppercase p-2" href="{{ route('items.print') }}" target="_blank">
+                            <i class="bi bi-printer me-1"></i> Print Items
+                        </a>
+                    </li>
                 @endif
-                <li class="nav-item">
-                    <a class="nav-link text-white-50 small fw-bold text-uppercase p-2" href="{{ route('items.print') }}" target="_blank">
-                        <i class="bi bi-printer me-1"></i> Print Items
-                    </a>
-                </li>
             </ul>
 
             <!-- Right Side User & Badges -->
