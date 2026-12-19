@@ -414,4 +414,39 @@ class LedgerViewTest extends TestCase
             $response->assertSee('40.00');
         }
     }
+
+    public function test_print_ledger_report_displays_from_and_to_period_filters()
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $warehouse = Warehouse::create(['name' => 'Period WH', 'type' => 'CENTRAL', 'status' => 'ACTIVE']);
+        $item = Item::create(['name' => 'Paint Can', 'type' => 'BULK', 'unit' => 'can']);
+
+        // 1. With start_date and end_date query parameters
+        $responseFiltered = $this->actingAs($admin)->get(route('ledgers.item_history.print', [
+            'warehouse' => $warehouse->id,
+            'item' => $item->id,
+            'start_date' => '2026-03-01',
+            'end_date' => '2026-03-31',
+        ]));
+
+        $responseFiltered->assertStatus(200);
+        $responseFiltered->assertSee('Period Filter');
+        $responseFiltered->assertSee('FROM:');
+        $responseFiltered->assertSee('Mar 01, 2026');
+        $responseFiltered->assertSee('TO:');
+        $responseFiltered->assertSee('Mar 31, 2026');
+
+        // 2. Without dates (defaults to Beginning and Present)
+        $responseUnfiltered = $this->actingAs($admin)->get(route('ledgers.item_history.print', [
+            'warehouse' => $warehouse->id,
+            'item' => $item->id,
+        ]));
+
+        $responseUnfiltered->assertStatus(200);
+        $responseUnfiltered->assertSee('Period Filter');
+        $responseUnfiltered->assertSee('FROM:');
+        $responseUnfiltered->assertSee('Beginning');
+        $responseUnfiltered->assertSee('TO:');
+        $responseUnfiltered->assertSee('Present');
+    }
 }

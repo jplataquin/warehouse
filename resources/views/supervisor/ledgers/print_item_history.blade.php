@@ -74,10 +74,19 @@
             <button onclick="window.print()" class="btn btn-primary btn-sm">Print Ledger</button>
         </div>
 
+        @php
+            $startPeriod = $startDate ?? request('start_date', request('from_date'));
+            $endPeriod = $endDate ?? request('end_date', request('to_date'));
+        @endphp
+
         <div class="print-header d-flex justify-content-between align-items-end">
             <div>
                 <h2 class="fw-bold mb-0">ITEM LEDGER</h2>
-                <div class="text-muted small text-uppercase">Generated on {{ now()->format('M d, Y H:i') }}</div>
+                <div class="text-muted small text-uppercase">
+                    Generated on {{ now()->format('M d, Y H:i') }}
+                    <span class="mx-1">•</span>
+                    Period: FROM {{ $startPeriod ? \Carbon\Carbon::parse($startPeriod)->format('M d, Y') : 'Beginning' }} TO {{ $endPeriod ? \Carbon\Carbon::parse($endPeriod)->format('M d, Y') : 'Present' }}
+                </div>
             </div>
             <div class="text-end">
                 <h4 class="mb-0 text-primary">{{ config('app.name', 'WAREHOUSE INFOSYS') }}</h4>
@@ -86,17 +95,28 @@
         </div>
 
         <div class="row item-info g-0 shadow-sm border">
-            <div class="col-md-6 border-end pe-3">
+            <div class="col-md-5 border-end pe-3">
                 <div class="small text-muted text-uppercase fw-bold">Item Details</div>
                 <div class="h4 fw-bold mb-1">{{ $item->name }}</div>
                 <div class="text-muted">{{ $item->specification }}</div>
                 <div class="mt-2"><span class="badge bg-secondary text-white">{{ $item->type }}</span></div>
             </div>
-            <div class="col-md-3 border-end px-3 d-flex flex-column justify-content-center">
+            <div class="col-md-2 border-end px-3 d-flex flex-column justify-content-center">
                 <div class="small text-muted text-uppercase fw-bold">Unit</div>
                 <div class="h5 mb-0">{{ $item->unit }}</div>
             </div>
-            <div class="col-md-3 ps-3 d-flex flex-column justify-content-center text-end">
+            <div class="col-md-3 border-end px-3 d-flex flex-column justify-content-center">
+                <div class="small text-muted text-uppercase fw-bold">Period Filter</div>
+                <div class="small">
+                    <span class="text-muted fw-bold">FROM:</span>
+                    <span class="fw-bold text-dark">{{ $startPeriod ? \Carbon\Carbon::parse($startPeriod)->format('M d, Y') : 'Beginning' }}</span>
+                </div>
+                <div class="small">
+                    <span class="text-muted fw-bold">TO:</span>
+                    <span class="fw-bold text-dark">{{ $endPeriod ? \Carbon\Carbon::parse($endPeriod)->format('M d, Y') : 'Present' }}</span>
+                </div>
+            </div>
+            <div class="col-md-2 ps-3 d-flex flex-column justify-content-center text-end">
                 <div class="small text-muted text-uppercase fw-bold">Current Balance</div>
                 <div class="h3 fw-bold text-primary mb-0">{{ number_format($balance, 2) }}</div>
             </div>

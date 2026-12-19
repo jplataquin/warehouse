@@ -374,7 +374,10 @@ class LedgerController extends Controller
         $totalIn = $ledgers->where('type', 'IN')->sum('quantity');
         $totalOut = $ledgers->where('type', 'OUT')->sum('quantity');
 
-        return view($this->getRoleView('print_item_history'), compact('ledgers', 'item', 'warehouse', 'balance', 'openingBalance', 'totalIn', 'totalOut'));
+        $startDate = $request->input('start_date') ?? $request->input('from_date');
+        $endDate = $request->input('end_date') ?? $request->input('to_date');
+
+        return view($this->getRoleView('print_item_history'), compact('ledgers', 'item', 'warehouse', 'balance', 'openingBalance', 'totalIn', 'totalOut', 'startDate', 'endDate'));
     }
 
     /**
@@ -382,12 +385,15 @@ class LedgerController extends Controller
      */
     private function applyItemHistoryFilters($query, Request $request)
     {
-        if ($request->has('start_date') && $request->start_date) {
-            $query->whereDate('entry_date', '>=', $request->start_date);
+        $startDate = $request->input('start_date') ?? $request->input('from_date');
+        $endDate = $request->input('end_date') ?? $request->input('to_date');
+
+        if ($startDate) {
+            $query->whereDate('entry_date', '>=', $startDate);
         }
 
-        if ($request->has('end_date') && $request->end_date) {
-            $query->whereDate('entry_date', '<=', $request->end_date);
+        if ($endDate) {
+            $query->whereDate('entry_date', '<=', $endDate);
         }
 
         if ($request->has('type') && $request->type) {
