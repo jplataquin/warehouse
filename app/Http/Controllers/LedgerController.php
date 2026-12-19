@@ -309,7 +309,10 @@ class LedgerController extends Controller
         $negativeBalanceDiagnostic = $this->checkNegativeBalanceDiagnostic((int) $warehouse->id, (int) $item->id);
         $isViewOnly = auth()->check() ? ! auth()->user()->hasWarehouseAccess($warehouse->id) : true;
 
-        return view($this->getRoleView('item_history'), compact('ledgers', 'item', 'warehouse', 'balance', 'openingBalance', 'allocations', 'lowStockAlert', 'negativeBalanceDiagnostic', 'isViewOnly'));
+        $totalIn = (clone $baseQuery)->where('type', 'IN')->sum('quantity');
+        $totalOut = (clone $baseQuery)->where('type', 'OUT')->sum('quantity');
+
+        return view($this->getRoleView('item_history'), compact('ledgers', 'item', 'warehouse', 'balance', 'openingBalance', 'allocations', 'lowStockAlert', 'negativeBalanceDiagnostic', 'isViewOnly', 'totalIn', 'totalOut'));
     }
 
     /**
@@ -368,7 +371,10 @@ class LedgerController extends Controller
 
         $openingBalance = $this->attachRunningBalances($baseQuery, $ledgers, $warehouse->id, $item->id, $request, false);
 
-        return view($this->getRoleView('print_item_history'), compact('ledgers', 'item', 'warehouse', 'balance', 'openingBalance'));
+        $totalIn = $ledgers->where('type', 'IN')->sum('quantity');
+        $totalOut = $ledgers->where('type', 'OUT')->sum('quantity');
+
+        return view($this->getRoleView('print_item_history'), compact('ledgers', 'item', 'warehouse', 'balance', 'openingBalance', 'totalIn', 'totalOut'));
     }
 
     /**

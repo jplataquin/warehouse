@@ -109,11 +109,12 @@
                     <th style="width: 6%;">ID</th>
                     <th style="width: 6%;">Type</th>
                     <th style="width: 10%;">Action</th>
-                    <th style="width: 13%;">Allocation</th>
-                    <th style="width: 8%;">Qty</th>
-                    <th style="width: 8%;">Run. Bal.</th>
-                    <th style="width: 19%;">Reference Nos.</th>
-                    <th style="width: 20%;">Remarks</th>
+                    <th style="width: 12%;">Allocation</th>
+                    <th style="width: 7%;" class="text-end">IN</th>
+                    <th style="width: 7%;" class="text-end">OUT</th>
+                    <th style="width: 8%;" class="text-end">Run. Bal.</th>
+                    <th style="width: 17%;">Reference Nos.</th>
+                    <th style="width: 17%;">Remarks</th>
                 </tr>
             </thead>
             <tbody>
@@ -139,7 +140,8 @@
                     </td>
                     <td><span class="small fw-bold">{{ $ledger->action }}</span></td>
                     <td class="small">{{ $ledger->allocation->name ?? 'N/A' }}</td>
-                    <td class="fw-bold text-end">{{ number_format($ledger->quantity, 2) }}</td>
+                    <td class="fw-bold text-end">{{ $ledger->type === 'IN' ? number_format($ledger->quantity, 2) : '-' }}</td>
+                    <td class="fw-bold text-end">{{ $ledger->type === 'OUT' ? number_format($ledger->quantity, 2) : '-' }}</td>
                     <td class="fw-bold text-end {{ $displayBal < 0 ? 'text-danger' : 'text-primary' }}">{{ number_format($displayBal, 2) }}</td>
                     <td>
                         @if($ledger->po_number) <div class="small">PO: {{ $ledger->po_number }}</div> @endif
@@ -150,10 +152,20 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="9" class="text-center py-4">No records found.</td>
+                    <td colspan="10" class="text-center py-4">No records found.</td>
                 </tr>
                 @endforelse
             </tbody>
+            @if($ledgers->isNotEmpty())
+            <tfoot>
+                <tr class="fw-bold">
+                    <td colspan="5" class="text-end pe-2">Total:</td>
+                    <td class="text-end">{{ number_format($totalIn ?? $ledgers->where('type', 'IN')->sum('quantity'), 2) }}</td>
+                    <td class="text-end">{{ number_format($totalOut ?? $ledgers->where('type', 'OUT')->sum('quantity'), 2) }}</td>
+                    <td colspan="3"></td>
+                </tr>
+            </tfoot>
+            @endif
         </table>
 
         <div class="mt-4 text-center text-muted small">

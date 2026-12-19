@@ -150,7 +150,8 @@
                         <th>Type</th>
                         <th>Action</th>
                         <th>Allocation</th>
-                        <th>Qty</th>
+                        <th class="text-end">IN</th>
+                        <th class="text-end">OUT</th>
                         <th>Running Balance</th>
                         <th>Reference Nos.</th>
                         <th class="pe-4">Remarks</th>
@@ -185,8 +186,19 @@
                         <td class="small">
                             {{ $ledger->allocation->name ?? 'N/A' }}
                         </td>
-                        <td class="fw-bold">
-                            {{ $ledger->quantity }} <small class="text-muted fw-normal">{{ $item->unit }}</small>
+                        <td class="fw-bold text-end">
+                            @if($ledger->type === 'IN')
+                                {{ $ledger->quantity }} <small class="text-muted fw-normal">{{ $item->unit }}</small>
+                            @else
+                                -
+                            @endif
+                        </td>
+                        <td class="fw-bold text-end">
+                            @if($ledger->type === 'OUT')
+                                {{ $ledger->quantity }} <small class="text-muted fw-normal">{{ $item->unit }}</small>
+                            @else
+                                -
+                            @endif
                         </td>
                         <td class="fw-bold {{ $displayBal < 0 ? 'text-danger' : 'text-primary' }}">
                             {{ number_format($displayBal, 2) }} <small class="text-muted fw-normal">{{ $item->unit }}</small>
@@ -210,13 +222,23 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="9" class="text-center py-5 text-muted">
+                        <td colspan="10" class="text-center py-5 text-muted">
                             <i class="bi bi-search fs-2 d-block mb-3"></i>
                             No movements found for this item in this warehouse.
                         </td>
                     </tr>
                     @endforelse
                 </tbody>
+                @if($ledgers->isNotEmpty())
+                <tfoot>
+                    <tr class="fw-bold">
+                        <td colspan="5" class="text-end pe-3">Total:</td>
+                        <td class="text-end">{{ number_format($totalIn, 2) }} <small class="text-muted fw-normal">{{ $item->unit }}</small></td>
+                        <td class="text-end">{{ number_format($totalOut, 2) }} <small class="text-muted fw-normal">{{ $item->unit }}</small></td>
+                        <td colspan="3"></td>
+                    </tr>
+                </tfoot>
+                @endif
             </table>
         </div>
     </div>
