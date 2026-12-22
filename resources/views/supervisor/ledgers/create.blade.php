@@ -144,9 +144,8 @@
 
             <div class="row g-3">
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-uppercase text-muted">Entry Date</label>
-                    <input type="text" class="form-control shadow-sm date-mask" placeholder="MM/DD/YYYY" value="{{ date('m/d/Y') }}" required>
-                    <input type="hidden" name="entries[__INDEX__][entry_date]" value="{{ date('Y-m-d') }}">
+                    <label class="form-label small fw-bold text-uppercase text-muted d-block">Entry Date</label>
+                    <x-date-input name="entries[__INDEX__][entry_date]" :value="date('Y-m-d')" :required="true" />
                 </div>
 
                 <div class="col-md-3">

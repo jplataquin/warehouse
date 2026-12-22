@@ -74,9 +74,8 @@
 
                             {{-- Entry Date --}}
                             <div class="col-md-3">
-                                <label class="form-label small fw-bold text-uppercase text-muted">Entry Date</label>
-                                <input type="text" class="form-control shadow-sm date-mask" placeholder="MM/DD/YYYY" value="{{ $ledger->entry_date ? $ledger->entry_date->format('m/d/Y') : date('m/d/Y') }}" required>
-                                <input type="hidden" name="entry_date" value="{{ $ledger->entry_date ? $ledger->entry_date->format('Y-m-d') : date('Y-m-d') }}">
+                                <label class="form-label small fw-bold text-uppercase text-muted d-block">Entry Date</label>
+                                <x-date-input name="entry_date" :value="$ledger->entry_date ? $ledger->entry_date->format('Y-m-d') : date('Y-m-d')" :required="true" />
                             </div>
 
                             {{-- Movement Type --}}

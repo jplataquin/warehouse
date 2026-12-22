@@ -73,14 +73,12 @@
                 <input type="text" name="entry_id" class="form-control" placeholder="Search ID..." value="{{ request('entry_id', request('id')) }}">
             </div>
             <div class="col-md-3">
-                <label class="form-label small fw-bold text-muted text-uppercase">Start Date</label>
-                <input type="text" class="form-control date-mask" placeholder="MM/DD/YYYY" value="{{ request('start_date') ? \Carbon\Carbon::parse(request('start_date'))->format('m/d/Y') : '' }}">
-                <input type="hidden" name="start_date" value="{{ request('start_date') }}">
+                <label class="form-label small fw-bold text-muted text-uppercase d-block">Start Date</label>
+                <x-date-input name="start_date" :value="request('start_date')" />
             </div>
             <div class="col-md-3">
-                <label class="form-label small fw-bold text-muted text-uppercase">End Date</label>
-                <input type="text" class="form-control date-mask" placeholder="MM/DD/YYYY" value="{{ request('end_date') ? \Carbon\Carbon::parse(request('end_date'))->format('m/d/Y') : '' }}">
-                <input type="hidden" name="end_date" value="{{ request('end_date') }}">
+                <label class="form-label small fw-bold text-muted text-uppercase d-block">End Date</label>
+                <x-date-input name="end_date" :value="request('end_date')" />
             </div>
             <div class="col-md-3">
                 <label class="form-label small fw-bold text-muted text-uppercase">Entry Type</label>

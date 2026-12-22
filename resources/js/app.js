@@ -1,81 +1,145 @@
 import './bootstrap';
-import IMask from 'imask';
 
-function initDateMasks() {
-    document.querySelectorAll('.date-mask:not([data-masked])').forEach(input => {
-        input.setAttribute('data-masked', 'true');
-        
-        // Find corresponding hidden input
-        const hiddenInput = input.parentElement.querySelector('input[type="hidden"]');
-        
-        // If hidden input has an initial YYYY-MM-DD value, populate the masked input
-        if (hiddenInput && hiddenInput.value) {
-            const parts = hiddenInput.value.split('-');
-            if (parts.length === 3) {
-                input.value = `${parts[1]}/${parts[2]}/${parts[0]}`;
+function initMultiPartDates() {
+    document.querySelectorAll('[data-date-container]:not([data-initialized])').forEach(container => {
+        container.setAttribute('data-initialized', 'true');
+
+        const monthInput = container.querySelector('.date-part-month');
+        const dayInput = container.querySelector('.date-part-day');
+        const yearInput = container.querySelector('.date-part-year');
+        const hiddenInput = container.querySelector('input[type="hidden"]');
+        const errorFeedback = container.querySelector('.date-error-feedback');
+
+        if (!monthInput || !dayInput || !yearInput || !hiddenInput) return;
+
+        const inputs = [monthInput, dayInput, yearInput];
+
+        function validateAndSync() {
+            const mStr = monthInput.value.trim();
+            const dStr = dayInput.value.trim();
+            const yStr = yearInput.value.trim();
+
+            // If completely empty, valid empty state
+            if (!mStr && !dStr && !yStr) {
+                hiddenInput.value = '';
+                clearError();
+                return;
             }
+
+            // If partially filled, don't validate full date yet unless all 3 have content
+            if (!mStr || !dStr || !yStr || yStr.length < 4) {
+                hiddenInput.value = '';
+                return;
+            }
+
+            const m = parseInt(mStr, 10);
+            const d = parseInt(dStr, 10);
+            const y = parseInt(yStr, 10);
+
+            // Basic range checks
+            if (m < 1 || m > 12 || y < 1900 || y > 2100) {
+                showError();
+                hiddenInput.value = '';
+                return;
+            }
+
+            // Days in month logic
+            const daysInMonth = new Date(y, m, 0).getDate();
+            if (d < 1 || d > daysInMonth) {
+                showError();
+                hiddenInput.value = '';
+                return;
+            }
+
+            // Valid date!
+            clearError();
+            const formattedMonth = String(m).padStart(2, '0');
+            const formattedDay = String(d).padStart(2, '0');
+            hiddenInput.value = `${y}-${formattedMonth}-${formattedDay}`;
+            hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
         }
 
-        const mask = IMask(input, {
-            mask: Date,
-            pattern: 'm/d/Y',
-            lazy: true,
-            autofix: true,
-            blocks: {
-                d: {
-                    mask: IMask.MaskedRange,
-                    from: 1,
-                    to: 31,
-                    maxLength: 2,
-                },
-                m: {
-                    mask: IMask.MaskedRange,
-                    from: 1,
-                    to: 12,
-                    maxLength: 2,
-                },
-                Y: {
-                    mask: IMask.MaskedRange,
-                    from: 1900,
-                    to: 2099,
+        function showError() {
+            inputs.forEach(input => input.classList.add('is-invalid'));
+            if (errorFeedback) errorFeedback.classList.remove('d-none');
+        }
+
+        function clearError() {
+            inputs.forEach(input => input.classList.remove('is-invalid'));
+            if (errorFeedback) errorFeedback.classList.add('d-none');
+        }
+
+        // Auto-advance & formatting logic
+        monthInput.addEventListener('input', (e) => {
+            monthInput.value = monthInput.value.replace(/[^0-9]/g, '');
+            if (parseInt(monthInput.value, 10) > 12) {
+                monthInput.value = '12';
+            }
+            if (monthInput.value.length === 2 || (monthInput.value.length === 1 && parseInt(monthInput.value, 10) > 1)) {
+                if (monthInput.value.length === 1) {
+                    monthInput.value = '0' + monthInput.value;
                 }
-            },
-            format: function (date) {
-                let day = date.getDate();
-                let month = date.getMonth() + 1;
-                let year = date.getFullYear();
+                dayInput.focus();
+                dayInput.select();
+            }
+            validateAndSync();
+        });
 
-                if (day < 10) day = "0" + day;
-                if (month < 10) month = "0" + month;
+        dayInput.addEventListener('input', (e) => {
+            dayInput.value = dayInput.value.replace(/[^0-9]/g, '');
+            if (parseInt(dayInput.value, 10) > 31) {
+                dayInput.value = '31';
+            }
+            if (dayInput.value.length === 2 || (dayInput.value.length === 1 && parseInt(dayInput.value, 10) > 3)) {
+                if (dayInput.value.length === 1) {
+                    dayInput.value = '0' + dayInput.value;
+                }
+                yearInput.focus();
+                yearInput.select();
+            }
+            validateAndSync();
+        });
 
-                return [month, day, year].join('/');
-            },
-            parse: function (str) {
-                let parts = str.split('/');
-                return new Date(parts[2], parts[0] - 1, parts[1]);
+        yearInput.addEventListener('input', (e) => {
+            yearInput.value = yearInput.value.replace(/[^0-9]/g, '');
+            validateAndSync();
+        });
+
+        // Backspace to previous input
+        dayInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && dayInput.value === '') {
+                monthInput.focus();
             }
         });
 
-        // Set hidden input value on change/accept
-        mask.on('accept', () => {
-            if (hiddenInput) {
-                if (mask.masked.isComplete) {
-                    const date = mask.masked.date;
-                    if (date && !isNaN(date.getTime())) {
-                        const y = date.getFullYear();
-                        const m = String(date.getMonth() + 1).padStart(2, '0');
-                        const d = String(date.getDate()).padStart(2, '0');
-                        hiddenInput.value = `${y}-${m}-${d}`;
-                    }
-                } else {
-                    hiddenInput.value = '';
-                }
+        yearInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && yearInput.value === '') {
+                dayInput.focus();
             }
         });
+
+        // Validate completely on blur
+        inputs.forEach(input => {
+            input.addEventListener('blur', () => {
+                const mStr = monthInput.value.trim();
+                const dStr = dayInput.value.trim();
+                const yStr = yearInput.value.trim();
+
+                // Pad single digits on blur
+                if (mStr && mStr.length === 1) monthInput.value = '0' + mStr;
+                if (dStr && dStr.length === 1) dayInput.value = '0' + dStr;
+
+                validateAndSync();
+            });
+        });
+
+        // Initial validation if pre-filled
+        validateAndSync();
     });
 }
 
-document.addEventListener('DOMContentLoaded', initDateMasks);
+document.addEventListener('DOMContentLoaded', initMultiPartDates);
 
-// Expose globally for dynamic components
-window.initDateMasks = initDateMasks;
+// Support both names for backwards compatibility
+window.initMultiPartDates = initMultiPartDates;
+window.initDateMasks = initMultiPartDates;
